@@ -1,0 +1,26 @@
+name: Bump Murmur Dictation
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Mac releases are tagged vX.Y.Z; Windows ones are windows-vX.Y.Z and are skipped.
+          tag="$(gh api repos/theaakashb/Murmur/releases/latest --jq .tag_name)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::unexpected latest tag $tag"; exit 1; }
+          version="${tag#v}"
+          grep -q "version \"$version\"" Casks/murmur-dictation.rb && exit 0
+          curl -fsSL -o Murmur.dmg "https://github.com/theaakashb/Murmur/releases/download/$tag/Murmur.dmg"
+          sha="$(sha256sum Murmur.dmg | cut -d' ' -f1)"
+          sed -i -E "s/^  version \".*\"/  version \"$version\"/; s/^  sha256 \".*\"/  sha256 \"$sha\"/" Casks/murmur-dictation.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "murmur-dictation $version" && git push -q
