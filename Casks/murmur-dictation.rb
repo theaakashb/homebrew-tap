@@ -1,6 +1,6 @@
 cask "murmur-dictation" do
-  version "0.3.8"
-  sha256 "64edf161e1c88cf0bed2d2ae4f21fa6450b20dbd46b84bfa004478b0026199a4"
+  version "0.3.9"
+  sha256 "f62f54bc671d7b6e249eed871c0504bf65a75d0ded58f4f426ca3efd2bb08c5e"
 
   url "https://github.com/theaakashb/Murmur/releases/download/v#{version}/Murmur.dmg"
   name "Murmur Dictation"
